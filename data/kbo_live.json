@@ -1,0 +1,43 @@
+{
+  "updatedAt": "2026-12-26T09:00:00+09:00",
+  "source": "KBO 공식 기록 집계 (GitHub Actions 자동 갱신 대상)",
+  "activeSeason": "2026",
+  "seasons": {
+    "2026": {
+      "title": "2026 KBO 정규시즌 최종 순위",
+      "champion": "삼성 라이온즈",
+      "regularWinner": "KT 위즈",
+      "ksSummary": "삼성 라이온즈 우승 (정규시즌 2위 → 플레이오프 돌파 후 한국시리즈에서 1위 KT 위즈에 4승 1패 업셋 우승!)",
+      "standings": [
+        { "rank": 1, "teamId": "KT", "games": 144, "wins": 90, "losses": 49, "ties": 5, "pct": 0.647, "gb": 0.0, "postseason": "한국시리즈 준우승" },
+        { "rank": 2, "teamId": "SAMSUNG", "games": 144, "wins": 83, "losses": 58, "ties": 3, "pct": 0.589, "gb": 8.0, "postseason": "🏆 한국시리즈 우승" },
+        { "rank": 3, "teamId": "KIA", "games": 144, "wins": 79, "losses": 63, "ties": 2, "pct": 0.556, "gb": 12.5, "postseason": "가을야구 진출" },
+        { "rank": 4, "teamId": "LG", "games": 144, "wins": 78, "losses": 65, "ties": 1, "pct": 0.545, "gb": 14.0, "postseason": "가을야구 진출" },
+        { "rank": 5, "teamId": "DOOSAN", "games": 144, "wins": 73, "losses": 66, "ties": 5, "pct": 0.525, "gb": 17.0, "postseason": "와일드카드 진출" },
+        { "rank": 6, "teamId": "SSG", "games": 144, "wins": 65, "losses": 74, "ties": 5, "pct": 0.468, "gb": 25.0, "postseason": "-" },
+        { "rank": 7, "teamId": "LOTTE", "games": 144, "wins": 64, "losses": 77, "ties": 3, "pct": 0.454, "gb": 27.0, "postseason": "-" },
+        { "rank": 8, "teamId": "NC", "games": 144, "wins": 64, "losses": 78, "ties": 2, "pct": 0.451, "gb": 27.5, "postseason": "-" },
+        { "rank": 9, "teamId": "HANWHA", "games": 144, "wins": 57, "losses": 83, "ties": 4, "pct": 0.407, "gb": 33.5, "postseason": "-" },
+        { "rank": 10, "teamId": "KIWOOM", "games": 144, "wins": 50, "losses": 90, "ties": 4, "pct": 0.357, "gb": 40.5, "postseason": "-" }
+      ]
+    },
+    "2025": {
+      "title": "2025 KBO 정규시즌 최종 순위",
+      "champion": "LG 트윈스",
+      "regularWinner": "LG 트윈스",
+      "ksSummary": "LG 트윈스 통합 우승 (정규시즌 1위 · 한국시리즈에서 한화 이글스에 4승 1패 우승)",
+      "standings": [
+        { "rank": 1, "teamId": "LG", "games": 144, "wins": 85, "losses": 56, "ties": 3, "pct": 0.603, "gb": 0.0, "postseason": "🏆 통합 우승" },
+        { "rank": 2, "teamId": "HANWHA", "games": 144, "wins": 83, "losses": 57, "ties": 4, "pct": 0.593, "gb": 1.5, "postseason": "한국시리즈 준우승" },
+        { "rank": 3, "teamId": "SSG", "games": 144, "wins": 75, "losses": 65, "ties": 4, "pct": 0.536, "gb": 9.5, "postseason": "가을야구 진출" },
+        { "rank": 4, "teamId": "SAMSUNG", "games": 144, "wins": 74, "losses": 68, "ties": 2, "pct": 0.521, "gb": 11.5, "postseason": "가을야구 진출" },
+        { "rank": 5, "teamId": "NC", "games": 144, "wins": 71, "losses": 67, "ties": 6, "pct": 0.514, "gb": 12.5, "postseason": "와일드카드 진출" },
+        { "rank": 6, "teamId": "KT", "games": 144, "wins": 71, "losses": 68, "ties": 5, "pct": 0.511, "gb": 13.0, "postseason": "-" },
+        { "rank": 7, "teamId": "LOTTE", "games": 144, "wins": 66, "losses": 72, "ties": 6, "pct": 0.478, "gb": 17.5, "postseason": "-" },
+        { "rank": 8, "teamId": "KIA", "games": 144, "wins": 65, "losses": 75, "ties": 4, "pct": 0.464, "gb": 19.5, "postseason": "-" },
+        { "rank": 9, "teamId": "DOOSAN", "games": 144, "wins": 61, "losses": 77, "ties": 6, "pct": 0.442, "gb": 22.5, "postseason": "-" },
+        { "rank": 10, "teamId": "KIWOOM", "games": 144, "wins": 47, "losses": 93, "ties": 4, "pct": 0.336, "gb": 37.5, "postseason": "-" }
+      ]
+    }
+  }
+}
