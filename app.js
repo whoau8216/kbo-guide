@@ -7,8 +7,11 @@
   let selectedRegion = "ALL";
   let selectedTeamId = "SAMSUNG";
   let rosterTeamFilter = "ALL";
+  let rosterTierFilter = "ALL";
   let rosterRoleFilter = "ALL";
   let searchQuery = "";
+  let visibleLimit = 30;
+  let lastFilteredPlayers = [];
   let selectedSeason = "2026";
 
   const $ = (id) => document.getElementById(id);
@@ -166,9 +169,12 @@
 
     $("btnJumpTeamRoster").addEventListener("click", () => {
       rosterTeamFilter = team.id;
+      rosterTierFilter = "ALL";
       rosterRoleFilter = "ALL";
       searchQuery = "";
+      visibleLimit = 30;
       $("playerSearchInput").value = "";
+      updateTierChips();
       updateRoleChips();
       renderRosterTeamPills();
       renderRosterView();
@@ -206,9 +212,18 @@
     });
   }
 
-  // 2. 멤버 & 선수별 장단점 렌더링
+  // 2. 멤버 & 선수별 장단점 렌더링 (전 구단 전체 선수단 지원)
   function renderRosterTeamPills() {
-    const items = [{ id: "ALL", shortName: "전체 구단", color: "#475569" }].concat(staticData.teams || []);
+    const totalAll = Object.values(rostersData?.teams || {}).reduce(
+      (sum, t) => sum + ((t.players || []).length),
+      0
+    );
+    const items = [{ id: "ALL", shortName: `전체 구단 (${totalAll})`, color: "#475569" }].concat(
+      (staticData.teams || []).map((t) => {
+        const cnt = (rostersData?.teams?.[t.id]?.players || []).length;
+        return { id: t.id, shortName: `${t.shortName} (${cnt})`, color: t.color };
+      })
+    );
     $("rosterTeamPills").innerHTML = items
       .map(
         (t) => `
@@ -223,9 +238,16 @@
     $("rosterTeamPills").querySelectorAll(".team-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         rosterTeamFilter = btn.dataset.team;
+        visibleLimit = 30;
         renderRosterTeamPills();
         renderRosterView();
       });
+    });
+  }
+
+  function updateTierChips() {
+    $("tierFilters").querySelectorAll(".chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.tier === rosterTierFilter);
     });
   }
 
@@ -233,6 +255,89 @@
     $("roleFilters").querySelectorAll(".chip").forEach((c) => {
       c.classList.toggle("active", c.dataset.role === rosterRoleFilter);
     });
+  }
+
+  function tierLabel(tier) {
+    if (tier === "star") return { text: "⭐ 핵심 스타", cls: "star" };
+    if (tier === "regular") return { text: "🔥 1군 주전", cls: "regular" };
+    if (tier === "active") return { text: "⚾ 1군 출전", cls: "" };
+    return { text: "🌱 퓨처스·육성", cls: "" };
+  }
+
+  function renderPlayerCardsSlice() {
+    const slice = lastFilteredPlayers.slice(0, visibleLimit);
+    const remaining = lastFilteredPlayers.length - slice.length;
+
+    $("rosterCountLabel").textContent =
+      `총 ${lastFilteredPlayers.length.toLocaleString()}명 중 ${slice.length.toLocaleString()}명 표시`;
+
+    if (slice.length === 0) {
+      $("playerGrid").innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">조건에 맞는 선수가 없습니다. 필터나 검색어를 변경해 보세요.</div>`;
+      $("loadMoreWrap").style.display = "none";
+      return;
+    }
+
+    $("playerGrid").innerHTML = slice
+      .map(({ team, player }) => {
+        const tb = tierLabel(player.tier);
+        const jerseyHtml = player.jersey ? `<span class="jersey-no">#${esc(player.jersey)}</span>` : "";
+        const statsHtml = player.statsText ? `<div class="stats-strip">📊 ${esc(player.statsText)}</div>` : "";
+        const careerShort = player.career ? player.career.split("-").slice(-2).join(" → ") : "";
+        const profileLink = player.profileUrl
+          ? `<a class="kbo-link" href="${esc(player.profileUrl)}" target="_blank" rel="noopener noreferrer">KBO 공식 기록 ↗</a>`
+          : "";
+
+        return `
+          <article class="player-card">
+            <div class="player-head">
+              <div>
+                <div class="player-name-row">
+                  <span class="team-tag" style="background:${esc(team.color)}">${esc(team.shortName)}</span>
+                  ${jerseyHtml}
+                  <span class="player-name">${esc(player.name)}</span>
+                  <span class="tier-badge ${tb.cls}">${tb.text}</span>
+                </div>
+                <div class="player-subrole">${esc(player.subRole || "")}${player.throwsBats ? ` · ${esc(player.throwsBats)}` : ""}</div>
+              </div>
+              <span class="role-pill">${esc(player.role)}</span>
+            </div>
+
+            ${statsHtml}
+            <p class="player-summary">${esc(player.summary)}</p>
+
+            <div class="tag-row">
+              ${(player.tags || []).map((tg) => `<span class="mini-tag">#${esc(tg)}</span>`).join("")}
+            </div>
+
+            <div class="player-pc">
+              <div class="pc-box pro">
+                <div class="pc-title">✅ 장점</div>
+                <ul class="pc-list">${(player.pros || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+              </div>
+              <div class="pc-box con">
+                <div class="pc-title">🔻 단점 · 보완점</div>
+                <ul class="pc-list">${(player.cons || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+              </div>
+            </div>
+
+            ${(careerShort || profileLink || player.birthDate) ? `
+              <div class="player-foot">
+                <span>${esc([player.birthDate ? `${player.birthDate}생` : "", careerShort].filter(Boolean).join(" · "))}</span>
+                ${profileLink}
+              </div>
+            ` : ""}
+          </article>
+        `;
+      })
+      .join("");
+
+    if (remaining > 0) {
+      $("loadMoreWrap").style.display = "flex";
+      $("btnLoadMore").textContent = `➕ ${Math.min(30, remaining)}명 더 보기 (남은 ${remaining}명)`;
+      $("btnShowAll").textContent = `전체 ${lastFilteredPlayers.length}명 다 보기`;
+    } else {
+      $("loadMoreWrap").style.display = "none";
+    }
   }
 
   function renderRosterView() {
@@ -245,7 +350,7 @@
           <div class="manager-row">
             <div>
               <span class="team-tag" style="background:${esc(team.color)}">${esc(team.name)}</span>
-              <strong style="margin-left:8px; font-size:15px;">👔 ${esc(rTeam?.manager || "-")} 감독</strong>
+              <strong style="margin-left:8px; font-size:15px;">👔 ${esc(rTeam?.manager || "-")} 감독 · 등록 선수 ${(rTeam?.players || []).length}명</strong>
             </div>
             <span class="muted">${esc(rTeam?.managerStyle || "")}</span>
           </div>
@@ -265,22 +370,41 @@
       $("rosterTeamBanner").innerHTML = "";
     }
 
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase().replace(/^#/, "");
     const allPlayers = [];
     for (const team of staticData.teams || []) {
       if (rosterTeamFilter !== "ALL" && team.id !== rosterTeamFilter) continue;
       const rTeam = rostersData?.teams?.[team.id];
       if (!rTeam) continue;
       for (const p of rTeam.players || []) {
-        if (rosterRoleFilter !== "ALL" && p.role !== rosterRoleFilter) continue;
+        // 등급 필터
+        if (rosterTierFilter === "star" && p.tier !== "star") continue;
+        if (rosterTierFilter === "first" && p.tier === "futures") continue;
+        if (rosterTierFilter === "futures" && p.tier !== "futures") continue;
+
+        // 포지션 필터
+        if (rosterRoleFilter !== "ALL") {
+          if (rosterRoleFilter === "투수") {
+            const isPitcher = p.positionGroup === "투수" || ["선발투수", "마무리", "불펜"].includes(p.role);
+            if (!isPitcher) continue;
+          } else if (p.role !== rosterRoleFilter && p.positionGroup !== rosterRoleFilter) {
+            continue;
+          }
+        }
+
         if (q) {
           const hay = [
             team.name,
             team.shortName,
+            p.jersey,
             p.name,
+            p.kboName,
             p.role,
+            p.positionGroup,
             p.subRole,
             p.summary,
+            p.statsText,
+            p.career,
             ...(p.tags || []),
             ...(p.pros || []),
             ...(p.cons || [])
@@ -293,49 +417,8 @@
       }
     }
 
-    $("rosterCountLabel").textContent = `핵심 선수 ${allPlayers.length}명 표시 중`;
-
-    if (allPlayers.length === 0) {
-      $("playerGrid").innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">조건에 맞는 선수가 없습니다. 필터나 검색어를 변경해 보세요.</div>`;
-      return;
-    }
-
-    $("playerGrid").innerHTML = allPlayers
-      .map(
-        ({ team, player }) => `
-          <article class="player-card">
-            <div class="player-head">
-              <div>
-                <div class="player-name-row">
-                  <span class="team-tag" style="background:${esc(team.color)}">${esc(team.shortName)}</span>
-                  <span class="player-name">${esc(player.name)}</span>
-                  <span class="muted">${esc(player.throwsBats || "")}</span>
-                </div>
-                <div class="player-subrole">${esc(player.subRole || "")}</div>
-              </div>
-              <span class="role-pill">${esc(player.role)}</span>
-            </div>
-
-            <p class="player-summary">${esc(player.summary)}</p>
-
-            <div class="tag-row">
-              ${(player.tags || []).map((tg) => `<span class="mini-tag">#${esc(tg)}</span>`).join("")}
-            </div>
-
-            <div class="player-pc">
-              <div class="pc-box pro">
-                <div class="pc-title">✅ 장점</div>
-                <ul class="pc-list">${(player.pros || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-              </div>
-              <div class="pc-box con">
-                <div class="pc-title">🔻 단점 · 보완점</div>
-                <ul class="pc-list">${(player.cons || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-              </div>
-            </div>
-          </article>
-        `
-      )
-      .join("");
+    lastFilteredPlayers = allPlayers;
+    renderPlayerCardsSlice();
   }
 
   // 3. 순위표 & 역대 우승 차트 렌더링
@@ -476,9 +559,19 @@
       });
     });
 
+    $("tierFilters").querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        rosterTierFilter = btn.dataset.tier;
+        visibleLimit = 30;
+        updateTierChips();
+        renderRosterView();
+      });
+    });
+
     $("roleFilters").querySelectorAll(".chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         rosterRoleFilter = btn.dataset.role;
+        visibleLimit = 30;
         updateRoleChips();
         renderRosterView();
       });
@@ -486,7 +579,18 @@
 
     $("playerSearchInput").addEventListener("input", (e) => {
       searchQuery = e.target.value || "";
+      visibleLimit = 30;
       renderRosterView();
+    });
+
+    $("btnLoadMore").addEventListener("click", () => {
+      visibleLimit += 30;
+      renderPlayerCardsSlice();
+    });
+
+    $("btnShowAll").addEventListener("click", () => {
+      visibleLimit = Math.max(lastFilteredPlayers.length, 30);
+      renderPlayerCardsSlice();
     });
   }
 
@@ -495,7 +599,9 @@
   try {
     const [sResp, rResp, lResp] = await Promise.all([
       fetch("./data/teams_static.json", { cache: "no-store" }),
-      fetch("./data/rosters.json", { cache: "no-store" }),
+      fetch("./data/players_full.json", { cache: "no-store" }).then((r) =>
+        r.ok ? r : fetch("./data/rosters.json", { cache: "no-store" })
+      ),
       fetch("./data/kbo_live.json", { cache: "no-store" })
     ]);
     staticData = await sResp.json();
@@ -505,7 +611,8 @@
     selectedSeason = liveData.activeSeason || "2026";
     const dt = liveData.updatedAt ? new Date(liveData.updatedAt) : null;
     const fmt = dt && !isNaN(dt) ? `${dt.getFullYear()}.${String(dt.getMonth() + 1).padStart(2, "0")}.${String(dt.getDate()).padStart(2, "0")} 기준` : "최신";
-    $("updatedBadge").textContent = `${selectedSeason} KBO 시즌 반영 · ${fmt}`;
+    const totalP = rostersData.totalPlayers || Object.values(rostersData.teams || {}).reduce((s, t) => s + (t.players || []).length, 0);
+    $("updatedBadge").textContent = `${selectedSeason} KBO · 전 구단 ${totalP.toLocaleString()}명 반영 (${fmt})`;
 
     bindFilters();
     renderMapPins();

@@ -21,17 +21,19 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: KBO 공식 순위 수집 및 JSON 업데이트
-        run: python scripts/update_kbo_data.py
+      - name: KBO 공식 순위 및 전 구단 선수단·성적 수집
+        run: |
+          python scripts/update_kbo_data.py
+          python scripts/update_kbo_rosters.py
 
       - name: 변경 사항이 있으면 자동 커밋 및 푸시
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet data/kbo_live.json; then
-            git add data/kbo_live.json
-            git commit -m "chore: update KBO live standings"
+          if ! git diff --quiet data/kbo_live.json data/players_full.json; then
+            git add data/kbo_live.json data/players_full.json
+            git commit -m "chore: update KBO live standings and full rosters"
             git push
           else
-            echo "변경된 순위 데이터가 없습니다."
+            echo "변경된 데이터가 없습니다."
           fi

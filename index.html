@@ -93,25 +93,34 @@
     <section class="tab-panel" id="tab-roster">
       <div class="panel-head">
         <div>
-          <h2>👥 구단별 핵심 멤버 &amp; 선수별 장단점</h2>
-          <p class="sub">각 구단의 감독, 에이스 투수, 중심 타자, 외국인 선수의 <b>강점과 보완점</b>을 확인하세요.</p>
+          <h2>👥 전 구단 전체 선수단 &amp; 선수별 장단점</h2>
+          <p class="sub">KBO 공식 홈페이지에서 실시간 수집한 <b>10개 구단 전체 등록 선수</b>의 시즌 기록과 <b>강점·보완점</b>을 검색할 수 있습니다.</p>
         </div>
       </div>
 
       <div class="roster-controls card">
         <div class="team-pill-scroll" id="rosterTeamPills"></div>
+
+        <div class="tier-row" id="tierFilters">
+          <button class="chip active" data-tier="ALL">📋 전체 등록 선수</button>
+          <button class="chip" data-tier="first">🔥 1군 출전 전체</button>
+          <button class="chip" data-tier="star">⭐ 핵심 스타</button>
+          <button class="chip" data-tier="futures">🌱 퓨처스·육성</button>
+        </div>
+
         <div class="filter-bar">
           <div class="chip-row" id="roleFilters">
             <button class="chip active" data-role="ALL">전체 포지션</button>
-            <button class="chip" data-role="선발투수">선발투수</button>
+            <button class="chip" data-role="투수">투수 전체</button>
+            <button class="chip" data-role="선발투수">선발</button>
             <button class="chip" data-role="마무리">마무리</button>
+            <button class="chip" data-role="불펜">불펜</button>
             <button class="chip" data-role="포수">포수</button>
             <button class="chip" data-role="내야수">내야수</button>
             <button class="chip" data-role="외야수">외야수</button>
-            <button class="chip" data-role="지명타자">지명타자</button>
           </div>
           <div class="search-box">
-            <input type="search" id="playerSearchInput" placeholder="선수명·특징·장단점 검색 (예: 김도영, 체인지업, 홈런)" />
+            <input type="search" id="playerSearchInput" placeholder="선수명·등번호·출신교·장단점 검색 (예: 김도영, #5, 덕수고)" />
           </div>
         </div>
       </div>
@@ -121,10 +130,14 @@
 
       <div class="roster-meta">
         <span id="rosterCountLabel">선수 0명</span>
-        <span class="muted">카드의 ✅ 장점 / 🔻 단점을 비교해 보세요</span>
+        <span class="muted" id="rosterSourceHint">KBO 공식 등록 선수단 + 1군 성적 자동 분석</span>
       </div>
 
       <div class="player-grid" id="playerGrid"></div>
+      <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+        <button class="btn-primary" id="btnLoadMore">➕ 30명 더 보기</button>
+        <button class="btn-outline" id="btnShowAll">전체 다 보기</button>
+      </div>
     </section>
 
     <!-- 3. 경기 실적 & 순위 탭 -->
